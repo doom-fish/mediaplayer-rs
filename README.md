@@ -10,6 +10,20 @@ Safe Rust bindings for Apple's `MediaPlayer.framework` on macOS.
 - Newer keys are version-gated: `MPNowPlayingInfoPropertyCreditsStartTime` needs macOS 13, the ISRC and exclude-from-suggestions keys need macOS 15, and animated artwork needs macOS 26. On older systems setting one of them, through its typed builder or `NowPlayingInfo::value`, makes `set_now_playing_info` return `NotAvailable` and leaves the current now-playing info untouched.
 - Remote-command handlers are delivered on the main queue, so the process must run the main run loop (an app, or `CFRunLoopRun` in a command-line tool) to receive commands.
 
+Build an `x86_64` macOS binary with a deployment target of macOS 12.0 or later. Rust builds
+`x86_64` macOS binaries for macOS 10.12 by default. With that target, the binary loads the Swift runtime
+through `@rpath` and stops at launch with an error such as
+`Library not loaded: @rpath/libswiftCore.dylib`. Set `MACOSX_DEPLOYMENT_TARGET=12.0` in the
+environment, or set it for the project in `.cargo/config.toml`:
+
+```toml
+[env]
+MACOSX_DEPLOYMENT_TARGET = "12.0"
+```
+
+Cargo does not link the binary again when only this variable changes, so run `cargo clean`
+after you set it.
+
 ## Async streams (`async` feature)
 
 Enable with `features = ["async"]`:
